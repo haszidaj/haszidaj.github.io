@@ -15,13 +15,13 @@ nick: haszidaj
 opis: Montuję filmy, shortsy i animacje.
 
 # Kontakt. Puste pola nie pokazują się na stronie.
-mail:
-discord: haszidaj
+mail: haszidaj2115@gmail.com
+discord: @haszidaj
 
 [filmy]
-https://www.youtube.com/watch?v=1iAj2FH7PKw | 16-10-26
-https://www.youtube.com/watch?v=pq7V6oLlDGo | 25-09-26
-https://www.youtube.com/watch?v=voKacy2lj0Y | 18-08-26
+https://www.youtube.com/watch?v=1iAj2FH7PKw | 16-10-2026
+https://www.youtube.com/watch?v=pq7V6oLlDGo | 25-09-2026
+https://www.youtube.com/watch?v=voKacy2lj0Y | 18-08-2026
 
 
 [shortsy]
