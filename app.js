@@ -103,17 +103,24 @@ function kartaYouTube(praca, info, pionowa) {
 
 function kartaPliku(praca, plik, pionowa) {
   const adres = plik.sciezka.split("/").map(encodeURIComponent).join("/");
-  const nazwa = praca.tytul || plik.nazwa.replace(/\.mp4$/i, "").replace(/[-_]+/g, " ").trim();
+  const nazwa = praca.tytul || plik.nazwa.replace(/\.(mp4|gif)$/i, "").replace(/[-_]+/g, " ").trim();
+  const gif = /\.gif$/i.test(plik.nazwa);
   const a = el("a", "karta");
   a.href = adres;
 
-  // Podgląd to klatka z filmu. Po najechaniu myszką film rusza bez dźwięku.
-  const podglad = el("video", "miniatura");
-  podglad.src = `${adres}#t=1`;
-  podglad.muted = podglad.loop = podglad.playsInline = true;
-  podglad.preload = "metadata";
-  podglad.tabIndex = -1;
-  if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+  // Gif rusza się od razu. Z mp4 widać klatkę, a po najechaniu myszką film rusza bez dźwięku.
+  const podglad = el(gif ? "img" : "video", "miniatura");
+  if (gif) {
+    podglad.alt = "";
+    podglad.loading = "lazy";
+    podglad.src = adres;
+  } else {
+    podglad.src = `${adres}#t=1`;
+    podglad.muted = podglad.loop = podglad.playsInline = true;
+    podglad.preload = "metadata";
+    podglad.tabIndex = -1;
+  }
+  if (!gif && matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
     a.addEventListener("mouseenter", () => podglad.play().catch(() => {}));
     a.addEventListener("mouseleave", () => podglad.pause());
   }
@@ -125,10 +132,14 @@ function kartaPliku(praca, plik, pionowa) {
   a.append(ramka(podglad), el("h3", "", nazwa), podpis);
 
   przyKliknieciu(a, () => {
-    podglad.pause();
-    const film = el("video");
+    const film = el(gif ? "img" : "video");
     film.src = adres;
-    film.controls = film.autoplay = film.playsInline = true;
+    if (gif) {
+      film.alt = nazwa;
+    } else {
+      podglad.pause();
+      film.controls = film.autoplay = film.playsInline = true;
+    }
     otworz(film, nazwa, pionowa);
   });
   return a;
@@ -204,7 +215,7 @@ async function start() {
 
   const pliki = dane.pliki || [];
   const znajdz = (nazwa) => pliki.find((p) => p.nazwa === nazwa.split("/").pop());
-  // Pliki mp4, których nie ma w prace.txt, same trafiają do animacji.
+  // Pliki mp4 i gif, których nie ma w prace.txt, same trafiają do animacji.
   const wpisane = new Set(Object.values(sekcje).flat().filter((p) => p.plik).map((p) => znajdz(p.plik)));
   sekcje.animacje.push(...pliki.filter((p) => !wpisane.has(p)).map((p) => ({ plik: p.nazwa })));
 
@@ -241,6 +252,7 @@ async function start() {
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
-start().catch(() =>
-  komunikat("Nie udało się wczytać prac. Strona działa po wrzuceniu na GitHuba, a nie po otwarciu pliku z dysku.")
-);
+start().catch((blad) => {
+  console.error(blad);
+  komunikat("Nie udało się wczytać prac. Odśwież stronę przez Ctrl+F5, a na telefonie spróbuj za 10 minut.");
+});

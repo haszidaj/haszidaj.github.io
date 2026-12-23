@@ -43,8 +43,8 @@ export function czytajPrace(tekst) {
     const praca = {};
     const id = idFilmu(co);
     if (id) praca.id = id;
-    else if (/\.mp4$/i.test(co)) praca.plik = co.normalize("NFC");
-    else return bledy.push(`Linia ${i + 1}: to nie jest link do YouTube ani plik .mp4: ${linia}`);
+    else if (/\.(mp4|gif)$/i.test(co)) praca.plik = co.normalize("NFC");
+    else return bledy.push(`Linia ${i + 1}: to nie jest link do YouTube ani plik .mp4 lub .gif: ${linia}`);
     if (!sekcja) return bledy.push(`Linia ${i + 1}: praca musi być pod [filmy], [shortsy] albo [animacje]`);
 
     for (const d of dodatki.filter(Boolean)) {

@@ -5,7 +5,7 @@ Strona: https://haszidaj.github.io
 ## Dodawanie prac
 
 - **YouTube:** otwórz `prace.txt`, kliknij ołówek, wklej link pod `[filmy]`, `[shortsy]` albo `[animacje]` i zapisz.
-- **MP4:** kliknij **Add file → Upload files** i wrzuć plik. Sam pojawi się w sekcji Animacje, a tytułem będzie nazwa pliku. Przez przeglądarkę wejdzie plik do 25 MB.
+- **MP4 lub GIF:** kliknij **Add file → Upload files** i wrzuć plik. Sam pojawi się w sekcji Animacje, a tytułem będzie nazwa pliku. Przez przeglądarkę wejdzie plik do 25 MB.
 
 Własny tytuł i datę dopisujesz w `prace.txt` po kresce: `plik.mp4 | Tytuł | 23-12-26`.
 

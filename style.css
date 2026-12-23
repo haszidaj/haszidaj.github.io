@@ -15,7 +15,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 40px; color-scheme: dark; background: var(--tlo); }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 40px; color-scheme: dark; background: var(--tlo); }
 body {
   max-width: 1360px;
   margin: 0 auto;
@@ -104,7 +104,7 @@ dialog::backdrop { background: rgb(3 2 5 / .88); }
 .pasek h2 { overflow: hidden; font: 600 1.05rem/1.4 Onest, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
 .pion iframe { aspect-ratio: 9 / 16; }
-#ekran video { display: block; width: 100%; max-height: calc(100dvh - 150px); background: #000; }
+#ekran video, #ekran img { display: block; object-fit: contain; width: 100%; max-height: calc(100dvh - 150px); background: #000; }
 #na-yt { display: inline-block; margin-top: 12px; }
 
 @media (max-width: 800px) {

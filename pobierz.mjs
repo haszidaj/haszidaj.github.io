@@ -1,4 +1,4 @@
-// Uruchamia się sam na GitHubie. Zbiera dane filmów i plików mp4 i zapisuje je do dane.json.
+// Uruchamia się sam na GitHubie. Zbiera dane filmów oraz plików mp4 i gif i zapisuje je do dane.json.
 // Bez klucza czyta publiczne strony YouTube. Z sekretem YT_API_KEY używa oficjalnego API.
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
@@ -95,9 +95,9 @@ async function filmyZApi(ids) {
 }
 
 // Data eksportu zapisana w pliku mp4 (sekundy od 1904 roku), a gdy jej nie ma, data wrzucenia na GitHuba.
-async function dataMp4(plik) {
+async function dataPliku(plik) {
   const b = await readFile(plik);
-  const i = b.lastIndexOf("mvhd");
+  const i = /\.mp4$/i.test(plik) ? b.lastIndexOf("mvhd") : -1;
   if (i > 0 && i + 16 <= b.length) {
     const sekundy = b[i + 4] === 1 ? Number(b.readBigUInt64BE(i + 8)) : b.readUInt32BE(i + 8);
     const data = new Date((sekundy - 2082844800) * 1000);
@@ -129,11 +129,11 @@ for (const id of ids) {
 
 const pliki = [];
 for (const sciezka of await readdir(".", { recursive: true })) {
-  if (!/\.mp4$/i.test(sciezka) || /(^|\/)(\.git|node_modules)\//.test(sciezka)) continue;
+  if (!/\.(mp4|gif)$/i.test(sciezka) || /(^|\/)(\.git|node_modules)\//.test(sciezka)) continue;
   pliki.push(niepuste({
     sciezka,
     nazwa: basename(sciezka).normalize("NFC"),
-    data: (await dataMp4(sciezka)) || stare.pliki?.find((p) => p.sciezka === sciezka)?.data,
+    data: (await dataPliku(sciezka)) || stare.pliki?.find((p) => p.sciezka === sciezka)?.data,
   }));
 }
 pliki.sort((a, b) => (b.data || "").localeCompare(a.data || ""));
@@ -142,6 +142,6 @@ for (const p of wszystkie) {
     console.log(`::warning file=prace.txt::Nie ma w repozytorium pliku ${p.plik}`);
   }
 }
-console.log(`Pliki mp4: ${pliki.length}`);
+console.log(`Pliki mp4 i gif: ${pliki.length}`);
 
 await writeFile("dane.json", JSON.stringify({ filmy, pliki }, null, 2));
