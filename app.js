@@ -10,6 +10,17 @@ function el(tag, klasa, tekst) {
   return e;
 }
 
+// "2026-12-23..." zamienia na "23-12-26"
+function ladnaData(tekst) {
+  const m = tekst?.match(/^\d\d(\d\d)-(\d\d)-(\d\d)/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+}
+
+function ustawDate(pole, tekst) {
+  pole.textContent = ladnaData(tekst);
+  if (pole.textContent) pole.dateTime = tekst.slice(0, 10);
+}
+
 function ustawAvatar(kolko, nazwa, url) {
   kolko.textContent = (nazwa || "?").trim().charAt(0);
   if (!url) return;
@@ -36,12 +47,21 @@ function miniatura(id, pionowa) {
   return img;
 }
 
-function ladnaData(tekst) {
-  const d = new Date(tekst);
-  return isNaN(d) ? "" : d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+function ramka(srodek) {
+  const r = el("div", "ramka");
+  r.append(srodek);
+  return r;
 }
 
-function karta(praca, info, pionowa) {
+function przyKliknieciu(a, akcja) {
+  a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    akcja();
+  });
+}
+
+function kartaYouTube(praca, info, pionowa) {
   const a = el("a", "karta");
   a.href = `https://www.youtube.com/watch?v=${praca.id}`;
   const tytul = el("h3");
@@ -52,13 +72,12 @@ function karta(praca, info, pionowa) {
   const opis = el("div");
   opis.append(kanal, data);
   podpis.append(kolko, opis);
-  a.append(miniatura(praca.id, pionowa), tytul, podpis);
+  a.append(ramka(miniatura(praca.id, pionowa)), tytul, podpis);
 
   const wypelnij = (i) => {
     tytul.textContent = praca.tytul || i.tytul || "Zobacz film";
     kanal.textContent = i.kanal || "YouTube";
-    data.textContent = i.data ? ladnaData(i.data) : "";
-    if (i.data) data.dateTime = i.data;
+    ustawDate(data, praca.data || i.data);
     ustawAvatar(kolko, i.kanal, i.avatar);
   };
   wypelnij(info || {});
@@ -71,24 +90,56 @@ function karta(praca, info, pionowa) {
       .catch(() => {});
   }
 
-  a.addEventListener("click", (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    odtworz(praca.id, tytul.textContent, pionowa);
+  przyKliknieciu(a, () => {
+    const film = el("iframe");
+    film.title = tytul.textContent;
+    film.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    film.referrerPolicy = "strict-origin-when-cross-origin";
+    film.src = `https://www.youtube-nocookie.com/embed/${praca.id}?autoplay=1&rel=0`;
+    otworz(film, tytul.textContent, pionowa, a.href);
+  });
+  return a;
+}
+
+function kartaPliku(praca, plik, pionowa) {
+  const adres = plik.sciezka.split("/").map(encodeURIComponent).join("/");
+  const nazwa = praca.tytul || plik.nazwa.replace(/\.mp4$/i, "").replace(/[-_]+/g, " ").trim();
+  const a = el("a", "karta");
+  a.href = adres;
+
+  // Podgląd to klatka z filmu. Po najechaniu myszką film rusza bez dźwięku.
+  const podglad = el("video", "miniatura");
+  podglad.src = `${adres}#t=1`;
+  podglad.muted = podglad.loop = podglad.playsInline = true;
+  podglad.preload = "metadata";
+  podglad.tabIndex = -1;
+  if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+    a.addEventListener("mouseenter", () => podglad.play().catch(() => {}));
+    a.addEventListener("mouseleave", () => podglad.pause());
+  }
+
+  const data = el("time");
+  ustawDate(data, praca.data || plik.data);
+  const podpis = el("div", "podpis");
+  podpis.append(data);
+  a.append(ramka(podglad), el("h3", "", nazwa), podpis);
+
+  przyKliknieciu(a, () => {
+    podglad.pause();
+    const film = el("video");
+    film.src = adres;
+    film.controls = film.autoplay = film.playsInline = true;
+    otworz(film, nazwa, pionowa);
   });
   return a;
 }
 
 const okno = $("odtwarzacz");
-function odtworz(id, tytul, pionowa) {
-  const film = el("iframe");
-  film.title = tytul;
-  film.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-  film.referrerPolicy = "strict-origin-when-cross-origin";
-  film.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+function otworz(film, tytul, pionowa, link) {
   $("ekran").replaceChildren(film);
   $("odtwarzacz-tytul").textContent = tytul;
-  $("na-yt").href = `https://www.youtube.com/watch?v=${id}`;
+  $("na-yt").hidden = !link;
+  if (link) $("na-yt").href = link;
   okno.classList.toggle("pion", pionowa);
   okno.showModal();
 }
@@ -96,9 +147,44 @@ okno.addEventListener("close", () => $("ekran").replaceChildren());
 okno.addEventListener("click", (e) => e.target === okno && okno.close());
 $("zamknij").addEventListener("click", () => okno.close());
 
+function kontakt(etykieta, tresc, href) {
+  const wiersz = el("div", "wiersz");
+  const wartosc = el(href ? "a" : "strong", "wartosc", tresc);
+  if (href) wartosc.href = href;
+  const kopiuj = el("button", "", "Kopiuj");
+  kopiuj.type = "button";
+  kopiuj.setAttribute("aria-label", `Kopiuj: ${tresc} (${etykieta})`);
+  kopiuj.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(tresc);
+      kopiuj.textContent = "Skopiowano";
+      setTimeout(() => (kopiuj.textContent = "Kopiuj"), 2000);
+    } catch {
+      getSelection().selectAllChildren(wartosc);
+    }
+  });
+  wiersz.append(el("span", "etykieta", etykieta), wartosc, kopiuj);
+  return wiersz;
+}
+
+function doMenu(id, nazwa) {
+  const link = el("a", "", nazwa);
+  link.href = `#${id}`;
+  $("menu").append(link);
+}
+
 function komunikat(tekst) {
   $("prace").append(el("p", "komunikat", tekst));
 }
+
+// Fioletowa głowica na osi czasu pokazuje, jak daleko jesteś na stronie.
+function przesunGlowice() {
+  const zakres = document.documentElement.scrollHeight - innerHeight;
+  const ile = zakres > 0 ? Math.min(1, Math.max(0, scrollY / zakres)) : 0;
+  $("glowica").style.transform = `translateX(${ile * (document.documentElement.clientWidth - 2)}px)`;
+}
+addEventListener("scroll", przesunGlowice, { passive: true });
+new ResizeObserver(przesunGlowice).observe(document.body);
 
 async function start() {
   const [tekst, dane] = await Promise.all([
@@ -115,43 +201,40 @@ async function start() {
   $("nick").textContent = nick;
   $("opis").textContent = u.opis || "";
   document.title = `${nick}, montaż filmów`;
-  ustawAvatar($("avatar"), nick, dane.avatar);
+
+  const pliki = dane.pliki || [];
+  const znajdz = (nazwa) => pliki.find((p) => p.nazwa === nazwa.split("/").pop());
+  // Pliki mp4, których nie ma w prace.txt, same trafiają do animacji.
+  const wpisane = new Set(Object.values(sekcje).flat().filter((p) => p.plik).map((p) => znajdz(p.plik)));
+  sekcje.animacje.push(...pliki.filter((p) => !wpisane.has(p)).map((p) => ({ plik: p.nazwa })));
 
   for (const [klucz, prace] of Object.entries(sekcje)) {
-    if (!prace.length) continue;
-    const link = el("a", "", NAZWY[klucz]);
-    link.href = `#${klucz}`;
-    $("menu").append(link);
-
+    const pion = klucz === "shortsy";
+    const karty = prace
+      .map((p) => {
+        if (p.id) return kartaYouTube(p, dane.filmy?.[p.id], pion);
+        const plik = znajdz(p.plik);
+        return plik && kartaPliku(p, plik, pion);
+      })
+      .filter(Boolean);
+    if (!karty.length) continue;
+    doMenu(klucz, NAZWY[klucz]);
     const sekcja = el("section");
     sekcja.id = klucz;
     const siatka = el("div", `siatka ${klucz}`);
-    siatka.append(...prace.map((p) => karta(p, dane.filmy?.[p.id], klucz === "shortsy")));
+    siatka.append(...karty);
     sekcja.append(el("h2", "", NAZWY[klucz]), siatka);
     $("prace").append(sekcja);
   }
   if (!$("prace").children.length) komunikat("Nie ma tu jeszcze prac. Wklej pierwszy link w pliku prace.txt.");
 
-  if (u.discord) {
-    const nazwa = el("strong", "discord", u.discord);
-    const kopiuj = el("button", "", "Kopiuj nazwę");
-    kopiuj.type = "button";
-    kopiuj.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(u.discord);
-        kopiuj.textContent = "Skopiowano";
-        setTimeout(() => (kopiuj.textContent = "Kopiuj nazwę"), 2000);
-      } catch {
-        getSelection().selectAllChildren(nazwa);
-      }
-    });
-    const tresc = el("div");
-    tresc.append(el("p", "", "Napisz do mnie na Discordzie"), nazwa, kopiuj);
-    $("kontakt").append(el("h2", "", "Kontakt"), tresc);
+  if (u.mail || u.discord) {
+    const lista = el("div");
+    if (u.mail) lista.append(kontakt("Mail", u.mail, `mailto:${u.mail}`));
+    if (u.discord) lista.append(kontakt("Discord", u.discord));
+    $("kontakt").append(el("h2", "", "Kontakt"), lista);
     $("kontakt").hidden = false;
-    const link = el("a", "", "Kontakt");
-    link.href = "#kontakt";
-    $("menu").append(link);
+    doMenu("kontakt", "Kontakt");
   }
 
   // Sekcje powstają po wczytaniu strony, więc link typu /#shortsy trzeba dowieźć ręcznie.

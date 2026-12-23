@@ -8,6 +8,13 @@ export function idFilmu(link) {
   return m ? m[1] : null;
 }
 
+// "23-12-26" albo "23.12.2026" zamienia na "2026-12-23"
+function dataZTekstu(tekst) {
+  const m = tekst.match(/^(\d{1,2})[-./](\d{1,2})[-./](?:20)?(\d{2})$/);
+  if (!m || +m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) return null;
+  return `20${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+
 export function czytajPrace(tekst) {
   const ustawienia = {};
   const sekcje = Object.fromEntries(SEKCJE.map((s) => [s, []]));
@@ -26,17 +33,26 @@ export function czytajPrace(tekst) {
       return;
     }
 
-    const pole = linia.match(/^(nick|opis|kanal|discord)\s*:\s*(.*)$/i);
+    const pole = linia.match(/^(nick|opis|kanal|mail|discord)\s*:\s*(.*)$/i);
     if (pole) {
       ustawienia[pole[1].toLowerCase()] = pole[2].trim();
       return;
     }
 
-    const [link, ...reszta] = linia.split("|");
-    const id = idFilmu(link);
-    if (!id) bledy.push(`Linia ${i + 1}: to nie jest link do filmu na YouTube: ${linia}`);
-    else if (!sekcja) bledy.push(`Linia ${i + 1}: link musi być pod [filmy], [shortsy] albo [animacje]`);
-    else sekcje[sekcja].push({ id, tytul: reszta.join("|").trim() });
+    const [co, ...dodatki] = linia.split("|").map((s) => s.trim());
+    const praca = {};
+    const id = idFilmu(co);
+    if (id) praca.id = id;
+    else if (/\.mp4$/i.test(co)) praca.plik = co.normalize("NFC");
+    else return bledy.push(`Linia ${i + 1}: to nie jest link do YouTube ani plik .mp4: ${linia}`);
+    if (!sekcja) return bledy.push(`Linia ${i + 1}: praca musi być pod [filmy], [shortsy] albo [animacje]`);
+
+    for (const d of dodatki.filter(Boolean)) {
+      const data = dataZTekstu(d);
+      if (data) praca.data = data;
+      else praca.tytul = praca.tytul ? `${praca.tytul} | ${d}` : d;
+    }
+    sekcje[sekcja].push(praca);
   });
 
   return { ustawienia, sekcje, bledy };

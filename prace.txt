@@ -1,27 +1,27 @@
 # TU DODAJESZ PRACE
 #
-# Wklej link z YouTube pod odpowiednią sekcją, jeden w linii, i zapisz plik.
-# Tytuł, miniatura, data, nazwa kanału i avatar pobiorą się same.
+# YOUTUBE: wklej link pod odpowiednią sekcją, jeden w linii, i zapisz plik.
 # Kolejność na stronie jest taka jak tutaj, więc najlepsze dawaj na górę.
+# Po kresce możesz dopisać własny tytuł, datę (dd-mm-rr) albo jedno i drugie:
+#   https://youtu.be/XXXXXXXXXXX | Mój tytuł | 23-12-26
 #
-# Własny tytuł zamiast tego z YouTube wpisz po kresce:
-#   https://youtu.be/XXXXXXXXXXX | Mój tytuł
+# MP4: wrzuć plik do repozytorium, a sam pojawi się w sekcji Animacje.
+# Tytułem jest nazwa pliku. Żeby zmienić tytuł, datę lub kolejność, dopisz:
+#   nazwa-pliku.mp4 | Mój tytuł | 23-12-26
 #
 # Linie zaczynające się od # są ignorowane.
 
 nick: haszidaj
 opis: Montuję filmy, shortsy i animacje.
 
-# Link do Twojego kanału, np. https://www.youtube.com/@nazwa (stąd bierze się avatar u góry)
-kanal:
-
-# Twoja nazwa na Discordzie
+# Kontakt. Puste pola nie pokazują się na stronie.
+mail:
 discord: haszidaj
 
 [filmy]
-https://www.youtube.com/watch?v=1iAj2FH7PKw
-https://www.youtube.com/watch?v=pq7V6oLlDGo
-https://www.youtube.com/watch?v=voKacy2lj0Y
+https://www.youtube.com/watch?v=1iAj2FH7PKw | 16-10-26
+https://www.youtube.com/watch?v=pq7V6oLlDGo | 25-09-26
+https://www.youtube.com/watch?v=voKacy2lj0Y | 18-08-26
 
 
 [shortsy]

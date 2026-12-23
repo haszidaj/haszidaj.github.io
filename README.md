@@ -1,30 +1,22 @@
 # Portfolio haszidaj
 
-## Pierwsze uruchomienie
-
-1. Załóż na GitHubie **publiczne** repozytorium. Nazwa `twojlogin.github.io` da adres `https://twojlogin.github.io`, a każda inna `https://twojlogin.github.io/nazwa`.
-2. Wejdź w **Settings → Pages** i w polu **Source** wybierz **GitHub Actions**.
-3. W repozytorium kliknij **Add file → Upload files** i przeciągnij całą zawartość tego folderu, razem z folderem `.github`. Na Macu pokażesz go skrótem Cmd+Shift+kropka. Kliknij **Commit changes**.
-4. Po chwili w zakładce **Actions** pojawi się zielony znaczek i strona działa.
-
-Jeśli wrzucisz pliki przed krokiem 2, publikacja się nie uda. Ustaw wtedy Source i kliknij **Actions → Strona → Run workflow**.
+Strona: https://haszidaj.github.io
 
 ## Dodawanie prac
 
-Otwórz `prace.txt` na GitHubie, kliknij ołówek, wklej link pod `[filmy]`, `[shortsy]` albo `[animacje]` i zapisz. Resztę robi automat.
+- **YouTube:** otwórz `prace.txt`, kliknij ołówek, wklej link pod `[filmy]`, `[shortsy]` albo `[animacje]` i zapisz.
+- **MP4:** kliknij **Add file → Upload files** i wrzuć plik. Sam pojawi się w sekcji Animacje, a tytułem będzie nazwa pliku. Przez przeglądarkę wejdzie plik do 25 MB.
 
-W tym samym pliku ustawisz opis, link do swojego kanału i kontakt.
+Własny tytuł i datę dopisujesz w `prace.txt` po kresce: `plik.mp4 | Tytuł | 23-12-26`.
 
-## Gdy brakuje daty albo avatara
+W tym samym pliku zmienisz opis, mail i Discorda. Kolory są na początku `style.css`.
 
-YouTube czasem blokuje serwery GitHuba. Darmowy klucz do oficjalnego API załatwia sprawę:
+## Gdy brakuje daty
+
+Dopisz ją ręcznie po kresce albo dodaj darmowy klucz do YouTube:
 
 1. Na https://console.cloud.google.com załóż projekt, włącz **YouTube Data API v3** i w **Credentials** utwórz **API key**.
 2. Na GitHubie wejdź w **Settings → Secrets and variables → Actions → New repository secret**. Nazwa: `YT_API_KEY`, wartość: klucz.
 3. Kliknij **Actions → Strona → Run workflow**.
 
 Nie wklejaj klucza do żadnego pliku w repozytorium.
-
-## Kolory
-
-Są na początku `style.css`, w sekcji `:root`.
