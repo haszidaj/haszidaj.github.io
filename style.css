@@ -89,6 +89,9 @@ section h2 { position: sticky; top: 48px; align-self: start; }
 .kanal { display: block; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 time { color: var(--szary); font-variant-numeric: tabular-nums; }
 
+.dopisek { color: var(--jasny); font-size: .92em; overflow-wrap: anywhere; }
+time:not(:empty) + .dopisek { margin-left: 8px; }
+
 .komunikat { padding: 24px; background: var(--panel); border-left: 4px solid var(--fiolet); }
 
 .wiersz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; }

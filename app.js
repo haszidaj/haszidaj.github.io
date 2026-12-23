@@ -21,6 +21,10 @@ function ustawDate(pole, tekst) {
   if (pole.textContent) pole.dateTime = tekst.slice(0, 10);
 }
 
+function dopisek(praca) {
+  return praca.dopisek ? [el("span", "dopisek", praca.dopisek)] : [];
+}
+
 function ustawAvatar(kolko, nazwa, url) {
   kolko.textContent = (nazwa || "?").trim().charAt(0);
   if (!url) return;
@@ -70,7 +74,7 @@ function kartaYouTube(praca, info, pionowa) {
   const kolko = el("span", "avatar");
   const podpis = el("div", "podpis");
   const opis = el("div");
-  opis.append(kanal, data);
+  opis.append(kanal, data, ...dopisek(praca));
   podpis.append(kolko, opis);
   a.append(ramka(miniatura(praca.id, pionowa)), tytul, podpis);
 
@@ -128,7 +132,9 @@ function kartaPliku(praca, plik, pionowa) {
   const data = el("time");
   ustawDate(data, praca.data || plik.data);
   const podpis = el("div", "podpis");
-  podpis.append(data);
+  const opis = el("div");
+  opis.append(data, ...dopisek(praca));
+  podpis.append(opis);
   a.append(ramka(podglad), el("h3", "", nazwa), podpis);
 
   przyKliknieciu(a, () => {

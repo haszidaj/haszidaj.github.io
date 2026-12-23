@@ -49,7 +49,10 @@ export function czytajPrace(tekst) {
 
     for (const d of dodatki.filter(Boolean)) {
       const data = dataZTekstu(d);
+      // Dopisek przy dacie: "*bez wstępu" albo "dopisek: bez wstępu"
+      const dopisek = d.match(/^(?:dopisek\s*:\s*(.*)|(\*.+))$/i);
       if (data) praca.data = data;
+      else if (dopisek) praca.dopisek = dopisek[1] ?? dopisek[2];
       else praca.tytul = praca.tytul ? `${praca.tytul} | ${d}` : d;
     }
     sekcje[sekcja].push(praca);
