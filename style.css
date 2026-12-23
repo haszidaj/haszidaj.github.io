@@ -92,6 +92,14 @@ time { color: var(--szary); font-variant-numeric: tabular-nums; }
 .dopisek { color: var(--jasny); font-size: .92em; overflow-wrap: anywhere; }
 time:not(:empty) + .dopisek { margin-left: 8px; }
 
+/* Animacje: bez tytułu i daty. Tytuł zostaje tylko dla czytników ekranu. */
+.animacje { row-gap: 24px; }
+.animacje time { display: none; }
+.animacje h3, .bez-tytulu .pasek h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.animacje .podpis:has(.kanal, .dopisek) { margin-top: 12px; }
+.animacje .dopisek { margin-left: 0 !important; }
+.bez-tytulu .pasek { justify-content: flex-end; }
+
 .komunikat { padding: 24px; background: var(--panel); border-left: 4px solid var(--fiolet); }
 
 .wiersz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 24px; }

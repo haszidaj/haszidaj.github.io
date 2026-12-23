@@ -61,6 +61,7 @@ function przyKliknieciu(a, akcja) {
   a.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
+    okno.classList.toggle("bez-tytulu", Boolean(a.closest(".animacje")));
     akcja();
   });
 }
