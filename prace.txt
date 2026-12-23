@@ -1,0 +1,28 @@
+# TU DODAJESZ PRACE
+#
+# Wklej link z YouTube pod odpowiednią sekcją, jeden w linii, i zapisz plik.
+# Tytuł, miniatura, data, nazwa kanału i avatar pobiorą się same.
+# Kolejność na stronie jest taka jak tutaj, więc najlepsze dawaj na górę.
+#
+# Własny tytuł zamiast tego z YouTube wpisz po kresce:
+#   https://youtu.be/XXXXXXXXXXX | Mój tytuł
+#
+# Linie zaczynające się od # są ignorowane.
+
+nick: haszidaj
+opis: Montuję filmy, shortsy i animacje.
+
+# Link do Twojego kanału, np. https://www.youtube.com/@nazwa (stąd bierze się avatar u góry)
+kanal:
+
+# Twoja nazwa na Discordzie
+discord: haszidaj
+
+[filmy]
+
+
+[shortsy]
+
+
+[animacje]
+

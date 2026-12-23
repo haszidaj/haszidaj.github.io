@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>haszidaj, montaż filmów</title>
+  <meta name="description" content="Portfolio montażysty: filmy, shortsy i animacje.">
+  <meta name="theme-color" content="#18171b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%237c3aed'/><path d='M12 9v14l11-7z' fill='%23fff'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="gora">
+    <div class="kwadrat"><div class="avatar avatar-duzy" id="avatar">h</div></div>
+    <h1 id="nick">haszidaj</h1>
+    <p id="opis">Montuję filmy, shortsy i animacje.</p>
+    <nav id="menu" aria-label="Sekcje"></nav>
+  </header>
+
+  <main id="prace"></main>
+
+  <footer id="kontakt" hidden></footer>
+
+  <dialog id="odtwarzacz" aria-labelledby="odtwarzacz-tytul">
+    <div class="pasek">
+      <h2 id="odtwarzacz-tytul"></h2>
+      <button type="button" id="zamknij">Zamknij</button>
+    </div>
+    <div id="ekran"></div>
+    <a id="na-yt" target="_blank" rel="noopener">Otwórz na YouTube</a>
+  </dialog>
+</body>
+</html>

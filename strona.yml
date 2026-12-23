@@ -1,0 +1,38 @@
+name: Strona
+
+on:
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: "23 4 * * 1" # co poniedziałek odświeża avatary i tytuły
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: strona
+  cancel-in-progress: false
+
+jobs:
+  publikuj:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publikacja.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Pobierz dane z YouTube
+        run: node skrypty/pobierz.mjs
+        env:
+          ADRES_STRONY: ${{ steps.pages.outputs.base_url }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: publikacja
+        uses: actions/deploy-pages@v5
