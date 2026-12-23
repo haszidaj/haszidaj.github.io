@@ -19,6 +19,9 @@ kanal:
 discord: haszidaj
 
 [filmy]
+https://www.youtube.com/watch?v=1iAj2FH7PKw
+https://www.youtube.com/watch?v=pq7V6oLlDGo
+https://www.youtube.com/watch?v=voKacy2lj0Y
 
 
 [shortsy]
